@@ -1,0 +1,18 @@
+# Virtual Environment
+ethum/
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Generated data files (Task 3)
+task3/clean.csv
+task3/rejected.csv
+
+# Database, secrets, and local env (Task 4)
+*.db
+*.sqlite3
+.env
