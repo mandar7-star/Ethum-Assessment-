@@ -1,9 +1,51 @@
 # Task 4: Webhook Ingestion Service
 
-## How to Run
-1. Ensure dependencies are installed: `pip install -r requirements.txt`
-2. Start the FastAPI server: `uvicorn task4.main:app --reload`
-3. Run tests: `python -m pytest task4/test_main.py -v`
+## How to Run (Step-by-Step)
+
+### Step 1: Install dependencies
+```bash
+pip install -r requirements.txt
+```
+
+### Step 2: Configure environment (for Bonus Endpoint)
+Copy `.env.example` to `.env` in the root folder and add your `GROQ_API_KEY`.
+
+### Step 3: Start the FastAPI server
+```bash
+uvicorn task4.main:app --reload
+```
+*(Leave this running and open a new PowerShell terminal tab for Steps 4–8.)*
+
+### Step 4: POST an event
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/events" -Method Post -ContentType "application/json" -Body '{"id": "evt_123", "type": "lead.created", "payload": {"name": "test"}}'
+```
+
+### Step 5: Check the event status
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/events/evt_123" -Method Get
+```
+
+### Step 6: Check the overall stats
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/stats" -Method Get
+```
+
+### Step 7: Test Idempotency (send the exact same event again)
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/events" -Method Post -ContentType "application/json" -Body '{"id": "evt_123", "type": "lead.created", "payload": {"name": "test"}}'
+```
+*(Expected response: `duplicate: True`)*
+
+### Step 8: Test Bonus Endpoint (Groq LLM Summary)
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/events/failed/summary" -Method Get
+```
+
+### Step 9: Run Automated Tests
+```bash
+python -m pytest task4/test_main.py -v
+```
 
 ## API Endpoints
 - `POST /events`: Accepts an event and returns quickly. Stores in SQLite.
