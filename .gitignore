@@ -14,5 +14,7 @@ task3/rejected.csv
 
 # Database, secrets, and local env (Task 4)
 *.db
+*.db-shm
+*.db-wal
 *.sqlite3
 .env
