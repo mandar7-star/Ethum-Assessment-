@@ -1,9 +1,12 @@
 # ETHUM Dev Intern Assessment - Mandar Borhade
 
 ## Global Setup (Run First)
-Before running any task, set up the virtual environment and install dependencies:
+Before running any task, clone the repository, set up the virtual environment, and install dependencies:
 
 ```bash
+git clone https://github.com/mandar7-star/Ethum-Assessment-.git
+cd Ethum-Assessment-
+
 python -m venv ethum
 # Windows:
 .\ethum\Scripts\Activate.ps1
