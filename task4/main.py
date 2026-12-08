@@ -19,7 +19,7 @@ ROOT_ENV_PATH = Path(__file__).resolve().parent.parent / ".env"
 load_dotenv(ROOT_ENV_PATH)
 
 DB_PATH = Path(__file__).resolve().parent / "webhooks.db"
-WEBHOOK_URL = "https://httpbin.org/status/200,500,503"
+WEBHOOK_URL = "https://httpbin.org/status/500"
 MAX_ATTEMPTS = 5
 BASE_BACKOFF_SECONDS = 0.5
 GROQ_MODEL = "openai/gpt-oss-120b"

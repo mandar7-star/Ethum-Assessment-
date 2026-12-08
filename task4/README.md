@@ -14,35 +14,46 @@ Copy `.env.example` to `.env` in the root folder and add your `GROQ_API_KEY`.
 ```bash
 uvicorn task4.main:app --reload
 ```
-*(Leave this running and open a new PowerShell terminal tab for Steps 4–8.)*
+*(Leave this running and open a new PowerShell terminal tab for Steps 4–10.)*
 
-### Step 4: POST an event
+### Step 4: Send the first event (Happy Path)
 ```powershell
-Invoke-RestMethod -Uri "http://127.0.0.1:8000/events" -Method Post -ContentType "application/json" -Body '{"id": "evt_123", "type": "lead.created", "payload": {"name": "test"}}'
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/events" -Method Post -ContentType "application/json" -Body '{"id": "evt_demo_1", "type": "lead.created", "payload": {"name": "test"}}'
 ```
+*(Expected response: `status: "pending"`, `duplicate: False`)*
 
-### Step 5: Check the event status
+### Step 5: Send the exact same event again (Idempotency Check)
 ```powershell
-Invoke-RestMethod -Uri "http://127.0.0.1:8000/events/evt_123" -Method Get
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/events" -Method Post -ContentType "application/json" -Body '{"id": "evt_demo_1", "type": "lead.created", "payload": {"name": "test"}}'
 ```
+*(Expected response: `duplicate: True` — blocked by the database)*
 
 ### Step 6: Check the overall stats
 ```powershell
 Invoke-RestMethod -Uri "http://127.0.0.1:8000/stats" -Method Get
 ```
+*(Shows the first event was delivered.)*
 
-### Step 7: Test Idempotency (send the exact same event again)
+### Step 7: Force a failure to test retries
+Temporarily change `WEBHOOK_URL` in `task4/main.py` to `"https://httpbin.org/status/500"` and save, then send a new event:
 ```powershell
-Invoke-RestMethod -Uri "http://127.0.0.1:8000/events" -Method Post -ContentType "application/json" -Body '{"id": "evt_123", "type": "lead.created", "payload": {"name": "test"}}'
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/events" -Method Post -ContentType "application/json" -Body '{"id": "evt_fail_1", "type": "critical.error", "payload": {}}'
 ```
-*(Expected response: `duplicate: True`)*
+*(Wait ~15 seconds for the 5 retry attempts with exponential backoff to exhaust.)*
 
-### Step 8: Test Bonus Endpoint (Groq LLM Summary)
+### Step 8: Check the failed event details
+```powershell
+Invoke-RestMethod -Uri "http://127.0.0.1:8000/events/evt_fail_1" -Method Get
+```
+*(Expected: `status: "failed"` after 5 attempts, with last error `HTTP 500`.)*
+
+### Step 9: Generate the Groq LLM summary (Bonus Endpoint)
 ```powershell
 Invoke-RestMethod -Uri "http://127.0.0.1:8000/events/failed/summary" -Method Get
 ```
+*(Afterward, change `WEBHOOK_URL` in `task4/main.py` back to `"https://httpbin.org/status/200,500,503"` and save.)*
 
-### Step 9: Run Automated Tests
+### Step 10: Run Automated Tests
 ```bash
 python -m pytest task4/test_main.py -v
 ```
